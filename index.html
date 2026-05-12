@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ERHA × Qiscus — Cost Scenario Modeling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== Reset & base ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background-color: #0c0c0e;
+    color: #e8e8e8;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(212,165,116,0.04) 0%, transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(126,232,126,0.03) 0%, transparent 50%);
+    padding: 24px;
+  }
+  @media (min-width: 768px) { body { padding: 40px; } }
+
+  .serif { font-family: 'Instrument Serif', serif; }
+  .mono  { font-family: 'JetBrains Mono', monospace; }
+  em.italic { font-style: italic; }
+
+  /* ===== Layout ===== */
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  .header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #27272a;
+  }
+  .eyebrow {
+    display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px;
+  }
+  .eyebrow .tag {
+    font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.2em; color: #71717a;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .eyebrow .sub { font-size: 12px; color: #52525b; font-family: 'JetBrains Mono', monospace; }
+  h1.title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px; font-weight: 400; line-height: 1;
+    margin: 0 0 12px 0; color: #f5f5f5;
+  }
+  @media (min-width: 768px) { h1.title { font-size: 60px; } }
+  h1.title em { font-style: italic; color: #d4a574; }
+  .lede {
+    color: #a1a1aa; max-width: 640px;
+    font-size: 14px; line-height: 1.6; margin: 0;
+  }
+
+  /* ===== Grid ===== */
+  .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: repeat(12, 1fr); }
+    .col-left  { grid-column: span 5; }
+    .col-right { grid-column: span 7; }
+  }
+  .stack > * + * { margin-top: 24px; }
+
+  /* ===== Cards ===== */
+  .card {
+    border: 1px solid #27272a;
+    border-radius: 2px;
+    padding: 20px;
+    background: #131316;
+  }
+  .card-competitor-input {
+    background: #1a1310;
+    border-color: #3a2620;
+  }
+  .card-hero {
+    background: linear-gradient(135deg, #131316 0%, #1a1814 100%);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-competitor-compare-cheaper  { border-color: #3a2620; }
+  .card-competitor-compare-winning  { border-color: #1f3a20; }
+
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: #d4d4d8; font-weight: 500; margin: 0;
+  }
+  .card-title-accent { color: #e87a6b; }
+  .card-head-note {
+    font-size: 10px; color: #52525b;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mb-3 { margin-bottom: 12px; }
+
+  /* ===== Slider input ===== */
+  .slider-row { margin-bottom: 20px; }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-head {
+    display: flex; justify-content: space-between;
+    align-items: baseline; margin-bottom: 8px;
+  }
+  .slider-label { font-size: 12px; color: #a1a1aa; }
+  .slider-display { text-align: right; }
+  .slider-display .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; color: #e8e8e8;
+  }
+  .slider-display .val.accent { color: #d4a574; }
+  .slider-display .val.danger { color: #e87a6b; }
+  .slider-display .sub {
+    font-size: 10px; color: #52525b;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .slider-controls {
+    display: flex; gap: 12px; align-items: center;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 4px;
+    background: #2a2a2e;
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px; height: 14px;
+    background: #d4a574;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #0c0c0e;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    background: #d4a574;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #0c0c0e;
+  }
+  input[type="number"] {
+    background: transparent;
+    border: 1px solid #2a2a2e;
+    color: #e8e8e8;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    width: 90px;
+  }
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #d4a574;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  /* ===== Hero output ===== */
+  .hero-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; margin-bottom: 12px;
+  }
+  .hero-label {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.2em; color: #71717a;
+    font-family: 'JetBrains Mono', monospace; margin-bottom: 4px;
+  }
+  .hero-sublabel { font-size: 12px; color: #71717a; }
+  .hero-per-conv { text-align: right; }
+  .hero-per-conv .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; color: #d4a574;
+  }
+  .hero-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 60px; font-weight: 400; line-height: 1;
+    color: #d4a574;
+  }
+  @media (min-width: 768px) { .hero-number { font-size: 72px; } }
+  .hero-foot {
+    font-size: 12px; color: #71717a;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 8px;
+  }
+
+  /* ===== Composition bar ===== */
+  .composition { margin-top: 24px; }
+  .composition-label {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #71717a;
+    font-family: 'JetBrains Mono', monospace; margin-bottom: 8px;
+  }
+  .composition-bar {
+    display: flex; height: 12px; border-radius: 2px;
+    overflow: hidden; border: 1px solid #27272a;
+  }
+  .composition-bar > div { transition: width 0.2s ease; }
+  .legend {
+    display: flex; flex-wrap: wrap;
+    gap: 4px 16px; margin-top: 8px;
+    font-size: 10px; color: #71717a;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+  }
+
+  /* ===== Breakdown rows ===== */
+  .rows { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .row .label { font-size: 14px; color: #d4d4d8; }
+  .row .label.muted { color: #71717a; }
+  .row .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; color: #e8e8e8;
+  }
+  .row .value.muted    { color: #888; }
+  .row .value.highlight{ color: #d4a574; font-weight: 600; }
+  .row .value.danger   { color: #e87a6b; }
+  .divider { border-top: 1px solid #27272a; margin: 8px 0; }
+
+  /* ===== Competitor compare ===== */
+  .compare-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .badge {
+    font-size: 10px; padding: 4px 8px; border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .badge.cheaper { background: #2a1410; color: #e87a6b; }
+  .badge.winning { background: #102a14; color: #7ee87e; }
+  .compare-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 16px;
+  }
+  .compare-cell .lbl {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #71717a;
+    font-family: 'JetBrains Mono', monospace; margin-bottom: 4px;
+  }
+  .compare-cell .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+  }
+  .compare-cell .val.ours { color: #d4a574; }
+  .compare-cell .val.theirs { color: #e87a6b; }
+  .compare-rows {
+    padding-top: 12px; border-top: 1px solid #27272a;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* ===== Reverse calc ===== */
+  .reverse-line {
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .reverse-line .lbl { color: #a1a1aa; font-size: 14px; }
+  .reverse-line .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px; color: #d4a574;
+  }
+  .reverse-note {
+    font-size: 12px; color: #71717a; line-height: 1.6; margin-top: 12px;
+  }
+  .reverse-note .mono { color: #d4d4d8; }
+  .reverse-note .pct  { color: #e87a6b; }
+  .reverse-sep {
+    margin-top: 20px; padding-top: 20px; border-top: 1px solid #27272a;
+  }
+  .reverse-sublabel {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #71717a;
+    font-family: 'JetBrains Mono', monospace; margin-bottom: 12px;
+  }
+  .reverse-list {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 8px;
+    font-size: 12px; color: #a1a1aa; line-height: 1.6;
+  }
+  .reverse-list li {
+    display: flex; gap: 8px;
+  }
+  .reverse-list li .arrow { color: #d4a574; }
+
+  /* ===== Footer ===== */
+  .footer {
+    margin-top: 32px; padding-top: 24px;
+    border-top: 1px solid #27272a;
+  }
+  .footer p {
+    font-size: 12px; color: #52525b; line-height: 1.6;
+    max-width: 768px; margin: 0;
+  }
+  .footer .note-tag {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic; color: #71717a;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="eyebrow">
+        <span class="tag">ERHA × Qiscus</span>
+        <span class="sub">/ AI Appointment Flow</span>
+      </div>
+      <h1 class="title">Cost <em>Scenario</em> Modeling</h1>
+      <p class="lede">
+        Atur parameter di bawah untuk simulasikan dampak ke total fixed-cost bulanan.
+        Compare dengan competitor offering untuk validasi feasibility.
+      </p>
+    </div>
+
+    <div class="grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="col-left stack">
+
+        <!-- Primary Inputs -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Primary Inputs</h2>
+            <span class="card-head-note">USAGE ASSUMPTIONS</span>
+          </div>
+
+          <div class="slider-row" data-input="conversations">
+            <div class="slider-head">
+              <label class="slider-label">Conversations / month</label>
+              <div class="slider-display">
+                <span class="val" data-display></span>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <input type="range" min="1000" max="50000" step="500" value="15000" data-range>
+              <input type="number" min="1000" max="50000" step="500" value="15000" data-number>
+            </div>
+          </div>
+
+          <div class="slider-row" data-input="responsesPerConv">
+            <div class="slider-head">
+              <label class="slider-label">Avg responses / conversation</label>
+              <div class="slider-display">
+                <span class="val" data-display></span>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <input type="range" min="1" max="20" step="1" value="7" data-range>
+              <input type="number" min="1" max="20" step="1" value="7" data-number>
+            </div>
+          </div>
+
+          <div class="slider-row" data-input="costPerResponse">
+            <div class="slider-head">
+              <label class="slider-label">Cost per AI response</label>
+              <div class="slider-display">
+                <span class="val accent" data-display></span>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <input type="range" min="50" max="1500" step="10" value="550" data-range>
+              <input type="number" min="50" max="1500" step="10" value="550" data-number>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pricing Adjustments -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Pricing Adjustments</h2>
+            <span class="card-head-note">RISK &amp; MARGIN</span>
+          </div>
+
+          <div class="slider-row" data-input="volumeBuffer">
+            <div class="slider-head">
+              <label class="slider-label">Volume buffer (peak handling)</label>
+              <div class="slider-display">
+                <span class="val" data-display></span>
+                <div class="sub" data-sub></div>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <input type="range" min="0" max="50" step="5" value="25" data-range>
+              <input type="number" min="0" max="50" step="5" value="25" data-number>
+            </div>
+          </div>
+
+          <div class="slider-row" data-input="toolCallOverhead">
+            <div class="slider-head">
+              <label class="slider-label">Tool/function call overhead</label>
+              <div class="slider-display">
+                <span class="val" data-display></span>
+                <div class="sub" data-sub></div>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <input type="range" min="0" max="50" step="5" value="15" data-range>
+              <input type="number" min="0" max="50" step="5" value="15" data-number>
+            </div>
+          </div>
+
+          <div class="slider-row" data-input="riskPremium">
+            <div class="slider-head">
+              <label class="slider-label">Qiscus risk premium / margin</label>
+              <div class="slider-display">
+                <span class="val" data-display></span>
+                <div class="sub" data-sub></div>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <input type="range" min="0" max="40" step="1" value="15" data-range>
+              <input type="number" min="0" max="40" step="1" value="15" data-number>
+            </div>
+          </div>
+        </div>
+
+        <!-- Competitor Input -->
+        <div class="card card-competitor-input">
+          <div class="card-head mb-3">
+            <h2 class="card-title card-title-accent">Competitor Offering</h2>
+            <span class="card-head-note">ERHA REFERENCE</span>
+          </div>
+
+          <div class="slider-row" data-input="competitorPrice">
+            <div class="slider-head">
+              <label class="slider-label">Competitor fixed price / month</label>
+              <div class="slider-display">
+                <span class="val danger" data-display></span>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <input type="range" min="1000000" max="100000000" step="500000" value="5000000" data-range>
+              <input type="number" min="1000000" max="100000000" step="500000" value="5000000" data-number>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col-right stack">
+
+        <!-- Hero number -->
+        <div class="card card-hero">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">Recommended Fixed Cost</div>
+              <div class="hero-sublabel">Total monthly billable to ERHA</div>
+            </div>
+            <div class="hero-per-conv">
+              <div class="hero-label">Per Conv</div>
+              <div class="val" id="perConv"></div>
+            </div>
+          </div>
+          <div class="hero-number" id="totalNum"></div>
+          <div class="hero-foot" id="totalResponses"></div>
+
+          <div class="composition">
+            <div class="composition-label">Cost composition</div>
+            <div class="composition-bar">
+              <div id="bar-base"  style="background:#7ee87e" title="Baseline"></div>
+              <div id="bar-buf"   style="background:#5aa8d4" title="Buffer"></div>
+              <div id="bar-tool"  style="background:#d4a574" title="Tool call"></div>
+              <div id="bar-risk"  style="background:#e87a6b" title="Risk premium"></div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#7ee87e"></span><span id="leg-base"></span></span>
+              <span class="legend-item"><span class="legend-dot" style="background:#5aa8d4"></span><span id="leg-buf"></span></span>
+              <span class="legend-item"><span class="legend-dot" style="background:#d4a574"></span><span id="leg-tool"></span></span>
+              <span class="legend-item"><span class="legend-dot" style="background:#e87a6b"></span><span id="leg-risk"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown table -->
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:16px">Cost Breakdown</h3>
+          <div class="rows">
+            <div class="row"><span class="label muted">Baseline (resp × cost)</span><span class="value muted" id="bd-base"></span></div>
+            <div class="row"><span class="label muted" id="bd-buf-lbl"></span><span class="value muted" id="bd-buf"></span></div>
+            <div class="row"><span class="label muted" id="bd-tool-lbl"></span><span class="value muted" id="bd-tool"></span></div>
+            <div class="divider"></div>
+            <div class="row"><span class="label">Subtotal</span><span class="value" id="bd-subtotal"></span></div>
+            <div class="row"><span class="label muted" id="bd-risk-lbl"></span><span class="value muted" id="bd-risk"></span></div>
+            <div class="divider"></div>
+            <div class="row"><span class="label">Total fixed cost</span><span class="value highlight" id="bd-total"></span></div>
+          </div>
+        </div>
+
+        <!-- Competitor Comparison -->
+        <div class="card" id="compare-card">
+          <div class="compare-head">
+            <h3 class="card-title">vs Competitor</h3>
+            <span class="badge" id="compare-badge"></span>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-cell">
+              <div class="lbl">Our quote</div>
+              <div class="val ours" id="cmp-ours"></div>
+            </div>
+            <div class="compare-cell">
+              <div class="lbl">Competitor</div>
+              <div class="val theirs" id="cmp-theirs"></div>
+            </div>
+          </div>
+
+          <div class="compare-rows">
+            <div class="row"><span class="label" id="cmp-gap-lbl">Gap (our − competitor)</span><span class="value" id="cmp-gap"></span></div>
+            <div class="row"><span class="label muted">Competitor vs our baseline</span><span class="value muted" id="cmp-vs-baseline"></span></div>
+            <div class="row"><span class="label">Competitor margin vs baseline</span><span class="value" id="cmp-margin"></span></div>
+          </div>
+        </div>
+
+        <!-- Reverse Calculator -->
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:16px">Reverse Calculator — What competitor must be doing</h3>
+
+          <div class="reverse-line">
+            <span class="lbl">Required cost per response to match competitor:</span>
+            <span class="val" id="rev-required"></span>
+          </div>
+          <div class="reverse-note" id="rev-note"></div>
+
+          <div class="reverse-sep">
+            <div class="reverse-sublabel">Plausible explanations for competitor pricing</div>
+            <ul class="reverse-list">
+              <li><span class="arrow">→</span><span>Self-hosted open-source LLM (Llama/Qwen) — cost bisa drop ke ~50–100 IDR/response</span></li>
+              <li><span class="arrow">→</span><span>Heavy template/script-based dengan AI hanya di "intent detection" — bukan full conversational</span></li>
+              <li><span class="arrow">→</span><span>Loss-leader strategy untuk akuisisi client besar — subsidize sekarang, naik harga di renewal</span></li>
+              <li><span class="arrow">→</span><span>Definisi "conversation/response" berbeda — mungkin per session vs per turn</span></li>
+              <li><span class="arrow">→</span><span>Quality trade-off: hallucination tinggi, context window kecil, no fallback</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>
+        <span class="note-tag">Note —</span> Forecast ini belum termasuk
+        one-time development cost (~Rp 150–250jt) dan ongoing infra cost (vector DB, monitoring, fallback router).
+        Untuk decision making, validate dulu 6 ambiguities yang teridentifikasi di analysis sebelumnya.
+      </p>
+    </div>
+  </div>
+
+<script>
+  // ===== State =====
+  const state = {
+    conversations: 15000,
+    responsesPerConv: 7,
+    costPerResponse: 550,
+    volumeBuffer: 25,
+    toolCallOverhead: 15,
+    riskPremium: 15,
+    competitorPrice: 5000000,
+  };
+
+  // ===== Formatters =====
+  const fmtIDR = (v) => `Rp ${Math.round(v).toLocaleString('id-ID')}`;
+  const fmtNum = (v) => Math.round(v).toLocaleString('id-ID');
+  const fmtPct = (v) => `${v.toFixed(1)}%`;
+
+  // ===== Compute =====
+  function compute() {
+    const totalResponses = state.conversations * state.responsesPerConv;
+    const baseline = totalResponses * state.costPerResponse;
+    const bufferAmt = baseline * (state.volumeBuffer / 100);
+    const toolAmt = baseline * (state.toolCallOverhead / 100);
+    const subtotal = baseline + bufferAmt + toolAmt;
+    const riskAmt = subtotal * (state.riskPremium / 100);
+    const total = subtotal + riskAmt;
+    const costPerConv = total / state.conversations;
+    const competitorGap = total - state.competitorPrice;
+    const competitorMargin = state.competitorPrice - baseline;
+    const requiredCostPerResponse = state.competitorPrice / totalResponses;
+
+    return { totalResponses, baseline, bufferAmt, toolAmt, subtotal,
+             riskAmt, total, costPerConv, competitorGap,
+             competitorMargin, requiredCostPerResponse };
+  }
+
+  // ===== Render =====
+  function render() {
+    const c = compute();
+
+    // Slider displays
+    document.querySelector('[data-input="conversations"] [data-display]').textContent = fmtNum(state.conversations);
+    document.querySelector('[data-input="responsesPerConv"] [data-display]').textContent = `${state.responsesPerConv} resp`;
+    document.querySelector('[data-input="costPerResponse"] [data-display]').textContent = fmtIDR(state.costPerResponse);
+
+    document.querySelector('[data-input="volumeBuffer"] [data-display]').textContent = `+${state.volumeBuffer}%`;
+    document.querySelector('[data-input="volumeBuffer"] [data-sub]').textContent = `= ${fmtIDR(c.bufferAmt)}`;
+
+    document.querySelector('[data-input="toolCallOverhead"] [data-display]').textContent = `+${state.toolCallOverhead}%`;
+    document.querySelector('[data-input="toolCallOverhead"] [data-sub]').textContent = `= ${fmtIDR(c.toolAmt)}`;
+
+    document.querySelector('[data-input="riskPremium"] [data-display]').textContent = `+${state.riskPremium}%`;
+    document.querySelector('[data-input="riskPremium"] [data-sub]').textContent = `= ${fmtIDR(c.riskAmt)}`;
+
+    document.querySelector('[data-input="competitorPrice"] [data-display]').textContent = fmtIDR(state.competitorPrice);
+
+    // Hero
+    document.getElementById('totalNum').textContent = fmtIDR(c.total);
+    document.getElementById('perConv').textContent = fmtIDR(c.costPerConv);
+    document.getElementById('totalResponses').textContent = `${fmtNum(c.totalResponses)} AI responses / month`;
+
+    // Composition bar
+    const baseW = (c.baseline / c.total) * 100;
+    const bufW  = (c.bufferAmt / c.total) * 100;
+    const toolW = (c.toolAmt / c.total) * 100;
+    const riskW = (c.riskAmt / c.total) * 100;
+    document.getElementById('bar-base').style.width = `${baseW}%`;
+    document.getElementById('bar-buf').style.width  = `${bufW}%`;
+    document.getElementById('bar-tool').style.width = `${toolW}%`;
+    document.getElementById('bar-risk').style.width = `${riskW}%`;
+
+    document.getElementById('leg-base').textContent = `Baseline ${baseW.toFixed(0)}%`;
+    document.getElementById('leg-buf').textContent  = `Buffer ${bufW.toFixed(0)}%`;
+    document.getElementById('leg-tool').textContent = `Tool ${toolW.toFixed(0)}%`;
+    document.getElementById('leg-risk').textContent = `Risk ${riskW.toFixed(0)}%`;
+
+    // Breakdown table
+    document.getElementById('bd-base').textContent = fmtIDR(c.baseline);
+    document.getElementById('bd-buf-lbl').textContent = `+ Volume buffer (${state.volumeBuffer}%)`;
+    document.getElementById('bd-buf').textContent = fmtIDR(c.bufferAmt);
+    document.getElementById('bd-tool-lbl').textContent = `+ Tool call overhead (${state.toolCallOverhead}%)`;
+    document.getElementById('bd-tool').textContent = fmtIDR(c.toolAmt);
+    document.getElementById('bd-subtotal').textContent = fmtIDR(c.subtotal);
+    document.getElementById('bd-risk-lbl').textContent = `+ Risk premium (${state.riskPremium}%)`;
+    document.getElementById('bd-risk').textContent = fmtIDR(c.riskAmt);
+    document.getElementById('bd-total').textContent = fmtIDR(c.total);
+
+    // Competitor comparison
+    const isCompetitorBelow = c.competitorGap > 0;
+    const compareCard = document.getElementById('compare-card');
+    compareCard.classList.remove('card-competitor-compare-cheaper', 'card-competitor-compare-winning');
+    compareCard.classList.add(isCompetitorBelow ? 'card-competitor-compare-cheaper' : 'card-competitor-compare-winning');
+
+    const badge = document.getElementById('compare-badge');
+    badge.classList.remove('cheaper', 'winning');
+    badge.classList.add(isCompetitorBelow ? 'cheaper' : 'winning');
+    badge.textContent = isCompetitorBelow ? 'COMPETITOR CHEAPER' : 'WE ARE CHEAPER';
+
+    document.getElementById('cmp-ours').textContent = fmtIDR(c.total);
+    document.getElementById('cmp-theirs').textContent = fmtIDR(state.competitorPrice);
+
+    const gapVal = document.getElementById('cmp-gap');
+    gapVal.textContent = fmtIDR(Math.abs(c.competitorGap));
+    gapVal.classList.toggle('highlight', isCompetitorBelow);
+
+    document.getElementById('cmp-vs-baseline').textContent = `${fmtPct((state.competitorPrice / c.baseline) * 100)} of baseline`;
+
+    const marginEl = document.getElementById('cmp-margin');
+    if (c.competitorMargin < 0) {
+      marginEl.textContent = `LOSS of ${fmtIDR(Math.abs(c.competitorMargin))}`;
+      marginEl.classList.add('danger');
+      marginEl.classList.remove('highlight');
+    } else {
+      marginEl.textContent = `+${fmtIDR(c.competitorMargin)}`;
+      marginEl.classList.remove('danger');
+    }
+
+    // Reverse calc
+    document.getElementById('rev-required').textContent = fmtIDR(c.requiredCostPerResponse);
+    const pctOfCurrent = ((c.requiredCostPerResponse / state.costPerResponse) * 100).toFixed(0);
+    document.getElementById('rev-note').innerHTML =
+      `Versus current assumption of <span class="mono">${fmtIDR(state.costPerResponse)}</span> per response. ` +
+      `Competitor would need their cost to be <span class="pct">${pctOfCurrent}%</span> of current assumption to break even at competitor's price.`;
+  }
+
+  // ===== Wire up inputs =====
+  function bindInput(inputName) {
+    const wrap = document.querySelector(`[data-input="${inputName}"]`);
+    const range = wrap.querySelector('[data-range]');
+    const num = wrap.querySelector('[data-number]');
+
+    const onChange = (val) => {
+      const v = Number(val) || 0;
+      state[inputName] = v;
+      range.value = v;
+      num.value = v;
+      render();
+    };
+
+    range.addEventListener('input', (e) => onChange(e.target.value));
+    num.addEventListener('input', (e) => onChange(e.target.value));
+  }
+
+  ['conversations','responsesPerConv','costPerResponse',
+   'volumeBuffer','toolCallOverhead','riskPremium','competitorPrice']
+    .forEach(bindInput);
+
+  // Initial render
+  render();
+</script>
+</body>
+</html>
